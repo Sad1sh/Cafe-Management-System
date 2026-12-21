@@ -54,7 +54,7 @@ export default function OrdersPage() {
 
       <Table headers={['Order', 'Business date', 'Items', 'Total', 'Payment status', 'Actions']} loading={orders.loading} empty={!orders.loading && filtered.length === 0 ? { title: 'No orders found', message: 'Create a manual order or adjust your filters.' } : null}>
         {filtered.map((order) => <tr key={order.id} className="hover:bg-slate-50/60">
-          <td className="px-4 py-3.5"><p className="font-semibold text-slate-800">{order.order_number}</p><p className="mt-0.5 text-xs text-slate-500">{dateLabel(order.ordered_at, { dateStyle: 'short', timeStyle: 'short' })}</p></td>
+          <td className="px-4 py-3.5"><p className="font-semibold text-slate-800">{order.order_number}</p><p className="mt-0.5 text-xs text-slate-500">{order.customer_name || 'Walk-in'} · {dateLabel(order.ordered_at, { dateStyle: 'short', timeStyle: 'short' })}</p></td>
           <td className="px-4 py-3.5 text-slate-600">{order.business_days?.business_date ?? '—'}</td>
           <td className="px-4 py-3.5 text-slate-600">{order.order_items?.length ?? 0} items</td>
           <td className="px-4 py-3.5 font-semibold text-slate-800">{currency(order.total_amount)}</td>
@@ -75,6 +75,7 @@ function OrderForm({ order, dayId, onCancel, onSaved }) {
     resolver: zodResolver(orderSchema),
     defaultValues: {
       ordered_at: order?.ordered_at ? localDateTimeInputValue(order.ordered_at) : localDateTimeInputValue(),
+      customer_name: order?.customer_name ?? 'Walk-in',
       notes: order?.notes ?? '',
       items: order?.order_items?.length ? order.order_items.map(({ item_name, description, quantity, unit_price }) => ({ item_name, description: description ?? '', quantity, unit_price })) : [{ item_name: '', description: '', quantity: 1, unit_price: '' }],
     },
@@ -93,7 +94,7 @@ function OrderForm({ order, dayId, onCancel, onSaved }) {
   }
 
   return <form className="space-y-5" onSubmit={handleSubmit(submit)}>
-    <div className="grid gap-4 sm:grid-cols-2"><Input label="Order date and time" type="datetime-local" error={errors.ordered_at?.message} {...register('ordered_at')} /><div className="rounded-xl bg-slate-50 px-4 py-3"><p className="text-xs font-semibold text-slate-500">Order total</p><p className="mt-1 text-lg font-semibold text-slate-900">{currency(total)}</p></div></div>
+    <div className="grid gap-4 sm:grid-cols-2"><Input label="Customer name" placeholder="Walk-in" error={errors.customer_name?.message} {...register('customer_name')} /><div className="rounded-xl bg-slate-50 px-4 py-3"><p className="text-xs font-semibold text-slate-500">Order total</p><p className="mt-1 text-lg font-semibold text-slate-900">{currency(total)}</p></div><Input label="Order date and time" type="datetime-local" error={errors.ordered_at?.message} {...register('ordered_at')} /></div>
     <div><div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold text-slate-800">Order items</h3><Button type="button" variant="secondary" className="min-h-9" onClick={() => append({ item_name: '', description: '', quantity: 1, unit_price: '' })}><Plus className="size-3.5" />Add item</Button></div>
       <div className="space-y-3">{fields.map((field, index) => <div key={field.id} className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1.4fr_0.7fr_0.65fr_0.75fr_auto] sm:items-end">
         <Input label="Item name" placeholder="e.g. Cappuccino" error={errors.items?.[index]?.item_name?.message} {...register(`items.${index}.item_name`)} />
@@ -164,7 +165,7 @@ function OrderDetails({ order }) {
   const payments = order.payments ?? []
   const { cash, online } = paymentBreakdown(order.total_amount, payments)
   return <div className="space-y-5">
-    <div className="grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3"><Summary label="Total" value={currency(order.total_amount)} /><Summary label="Cash received" value={currency(cash)} /><Summary label="Online received" value={currency(online)} /></div>
+    <div className="grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2"><Summary label="Customer" value={order.customer_name || 'Walk-in'} /><Summary label="Total" value={currency(order.total_amount)} /><Summary label="Cash received" value={currency(cash)} /><Summary label="Online received" value={currency(online)} /></div>
     <div><h3 className="mb-2 text-sm font-semibold">Items</h3><div className="divide-y divide-slate-100 rounded-xl border border-slate-200">{(order.order_items ?? []).map((item) => <div key={item.id} className="flex justify-between gap-4 px-3 py-2.5 text-sm"><span>{item.quantity} × {item.item_name}</span><strong>{currency(item.subtotal)}</strong></div>)}</div></div>
     <div><h3 className="mb-2 text-sm font-semibold">Payment history</h3>{payments.length ? <div className="space-y-2">{payments.map((payment) => <div key={payment.id} className="flex justify-between rounded-lg border border-slate-100 px-3 py-2 text-sm"><span className="capitalize text-slate-600">{payment.method} · {dateLabel(payment.paid_at, { dateStyle: 'short', timeStyle: 'short' })}</span><strong>{currency(payment.amount)}</strong></div>)}</div> : <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No payments recorded.</p>}</div>
   </div>

@@ -11,7 +11,7 @@ The frontend includes Supabase authentication, protected active-profile access, 
 
 1. Install Node.js (LTS) and npm.
 2. Apply the migration and activate the first owner using [Backend/README.md](Backend/README.md).
-	If your core tables already exist, apply the incremental migrations `Backend/supabase/migrations/202612210002_split_payment.sql` and `Backend/supabase/migrations/202612210003_safe_order_delete.sql`; do not rerun the core migration.
+	If your core tables already exist, apply the incremental migrations `Backend/supabase/migrations/202612210002_split_payment.sql`, `Backend/supabase/migrations/202612210003_safe_order_delete.sql`, and `Backend/supabase/migrations/202612210004_order_customer_name.sql`; do not rerun the core migration.
 3. From the project root, install frontend dependencies with `npm --prefix Frontend install`.
 4. Copy `Frontend/.env.example` to `Frontend/.env.local` if it does not already exist. Set the project URL and publishable/anon key there.
 5. Start with `npm --prefix Frontend run dev`.

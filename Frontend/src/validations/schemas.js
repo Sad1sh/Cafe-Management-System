@@ -8,6 +8,7 @@ const itemSchema = z.object({
 })
 
 export const orderSchema = z.object({
+  customer_name: z.string().trim().min(1, 'Enter a customer name or use Walk-in.'),
   notes: z.string().optional(),
   ordered_at: z.string().min(1, 'Choose the order date and time.'),
   items: z.array(itemSchema).min(1, 'Add at least one order item.'),

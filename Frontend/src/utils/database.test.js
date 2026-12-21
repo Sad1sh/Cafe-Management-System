@@ -8,6 +8,7 @@ const migrationUrls = [
   new URL('../../../Backend/supabase/migrations/202612210001_cafe_core.sql', import.meta.url),
   new URL('../../../Backend/supabase/migrations/202612210002_split_payment.sql', import.meta.url),
   new URL('../../../Backend/supabase/migrations/202612210003_safe_order_delete.sql', import.meta.url),
+  new URL('../../../Backend/supabase/migrations/202612210004_order_customer_name.sql', import.meta.url),
 ]
 const businessDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu' }).format(new Date())
 const nextDate = (() => { const date = new Date(`${businessDate}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + 1); return date.toISOString().slice(0, 10) })()
@@ -42,14 +43,15 @@ test('PostgreSQL migration enforces orders, payments, closed days, and atomic ca
     assert.equal(dayResult.rows[0].status, 'open')
 
     const orderResult = await db.query(
-      `select id, total_amount, payment_status from public.create_order_with_items(
+      `select id, total_amount, payment_status, customer_name from public.create_order_with_items(
         $1, $2::timestamptz, null,
-        '[{"item_name":"Coffee","quantity":2,"unit_price":50.25}]'::jsonb
+        '[{"item_name":"Coffee","quantity":2,"unit_price":50.25}]'::jsonb, 'Asha'
       )`, [dayId, orderTimestamp],
     )
     const order = orderResult.rows[0]
     assert.equal(String(order.total_amount), '100.50')
     assert.equal(order.payment_status, 'unpaid')
+    assert.equal(order.customer_name, 'Asha')
 
     const splitRows = await db.query("select public.record_split_payment($1, 60.25, 40.25, 'Counter split') as rows", [order.id])
     assert.equal(splitRows.rows[0].rows.length, 2)
@@ -65,11 +67,12 @@ test('PostgreSQL migration enforces orders, payments, closed days, and atomic ca
     await assert.rejects(() => db.query('select public.delete_unpaid_order($1)', [order.id]), /orders with payments cannot be deleted/i)
 
     const unpaidOrder = await db.query(
-      `select id from public.create_order_with_items(
+      `select id, customer_name from public.create_order_with_items(
         $1, $2::timestamptz, null,
-        '[{"item_name":"Tea","quantity":1,"unit_price":25}]'::jsonb
+        '[{"item_name":"Tea","quantity":1,"unit_price":25}]'::jsonb, 'Walk-in'
       )`, [dayId, orderTimestamp],
     )
+    assert.equal(unpaidOrder.rows[0].customer_name, 'Walk-in')
     await db.query('select public.delete_unpaid_order($1)', [unpaidOrder.rows[0].id])
     const deletedOrder = await db.query('select id from public.orders where id = $1', [unpaidOrder.rows[0].id])
     assert.equal(deletedOrder.rows.length, 0)

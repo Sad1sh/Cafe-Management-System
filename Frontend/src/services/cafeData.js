@@ -70,9 +70,10 @@ export async function listOrders({ search = '', status = '', from = '', to = '' 
   return unwrap(await query)
 }
 
-export async function saveOrder({ id, dayId, orderedAt, notes, items }) {
+export async function saveOrder({ id, dayId, orderedAt, customer_name, notes, items }) {
   const payload = {
     p_ordered_at: orderedAt ? new Date(orderedAt).toISOString() : new Date().toISOString(),
+    p_customer_name: customer_name?.trim() || 'Walk-in',
     p_notes: notes || null,
     p_items: items.map((item) => ({
       item_name: item.item_name.trim(),

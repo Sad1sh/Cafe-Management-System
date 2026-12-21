@@ -6,7 +6,7 @@ There is no separate Node server: Supabase provides PostgreSQL, Auth, RLS, and t
 
 1. In Supabase **Authentication → Settings**, turn off public sign-ups. Create/invite the cafe's first owner account from **Authentication → Users**. The first owner must be an email that can sign in.
 2. Open **SQL Editor** and run the complete file `supabase/migrations/202612210001_cafe_core.sql` once. It creates the normalized schema, RLS, profile trigger, audit records, day workflow RPCs, and atomic order create/edit RPCs.
-	- If the core schema was already applied, do not rerun it. Apply the incremental migrations `supabase/migrations/202612210002_split_payment.sql` and `supabase/migrations/202612210003_safe_order_delete.sql` to add atomic cash-plus-online payments and protected unpaid-order deletion.
+	- If the core schema was already applied, do not rerun it. Apply the incremental migrations `202612210002_split_payment.sql`, `202612210003_safe_order_delete.sql`, and `202612210004_order_customer_name.sql` to add split payments, protected unpaid-order deletion, and the customer-name field/RPCs.
 3. Open `supabase/setup/activate_first_owner.sql`, replace `REPLACE_WITH_OWNER_EMAIL` with the exact first owner's email, and run it once in the SQL Editor. It refuses to run if an active owner already exists. New Auth users remain inactive until an owner activates them.
 4. In the frontend, sign in with that Supabase account. The frontend must use only the publishable/anon key.
 
