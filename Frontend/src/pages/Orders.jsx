@@ -54,7 +54,7 @@ export default function OrdersPage() {
 
       <Table headers={['Order', 'Business date', 'Items', 'Total', 'Payment status', 'Actions']} loading={orders.loading} empty={!orders.loading && filtered.length === 0 ? { title: 'No orders found', message: 'Create a manual order or adjust your filters.' } : null}>
         {filtered.map((order) => <tr key={order.id} className="hover:bg-slate-50/60">
-          <td className="px-4 py-3.5"><p className="font-semibold text-slate-800">{order.order_number}</p><p className="mt-0.5 text-xs text-slate-500">{order.customer_name || 'Walk-in'} · {dateLabel(order.ordered_at, { dateStyle: 'short', timeStyle: 'short' })}</p></td>
+          <td className="px-4 py-3.5"><p className="font-semibold text-slate-800">{order.customer_name || 'Walk-in'}</p><p className="mt-0.5 text-xs text-slate-500">{order.order_number} · {dateLabel(order.ordered_at, { dateStyle: 'short', timeStyle: 'short' })}</p></td>
           <td className="px-4 py-3.5 text-slate-600">{order.business_days?.business_date ?? '—'}</td>
           <td className="px-4 py-3.5 text-slate-600">{order.order_items?.length ?? 0} items</td>
           <td className="px-4 py-3.5 font-semibold text-slate-800">{currency(order.total_amount)}</td>
