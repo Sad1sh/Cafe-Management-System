@@ -1,0 +1,17 @@
+import { Database, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
+import { useAuth } from '../context/useAuth.js'
+import { isSupabaseConfigured } from '../services/supabase.js'
+import { PageTitle, StatusPill } from '../components/common/ui.jsx'
+
+export default function SettingsPage() {
+  const { user } = useAuth()
+  return <div className="space-y-6">
+    <PageTitle title="Settings" description="Cafe workspace and connection status." />
+    <section className="grid gap-5 xl:grid-cols-2">
+      <article className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><UserRound className="size-5" /></span><div><h2 className="text-sm font-semibold">Signed-in account</h2><p className="text-xs text-slate-500">Authenticated with Supabase Auth</p></div></div><dl className="mt-5 divide-y divide-slate-100">{[['Email', user?.email ?? '—'], ['Account ID', user?.id ?? '—'], ['Last sign-in', user?.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : '—']].map(([label, value]) => <div key={label} className="flex flex-col gap-1 py-3 sm:flex-row sm:justify-between"><dt className="text-xs text-slate-500">{label}</dt><dd className="break-all text-sm font-medium text-slate-800">{value}</dd></div>)}</dl></article>
+      <article className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-slate-50 text-slate-500"><Database className="size-5" /></span><div><h2 className="text-sm font-semibold">Database connection</h2><p className="text-xs text-slate-500">Browser client configuration</p></div></div><div className="mt-5 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"><span className="text-sm text-slate-600">Supabase project</span><StatusPill tone={isSupabaseConfigured ? 'green' : 'amber'}>{isSupabaseConfigured ? 'Configured' : 'Needs setup'}</StatusPill></div><p className="mt-3 text-xs leading-5 text-slate-500">The browser uses only the Supabase publishable/anon key. Service-role secrets must never be placed in frontend environment variables.</p></article>
+    </section>
+    <article className="rounded-2xl border border-emerald-900/10 bg-[#eaf2e9] p-5 sm:p-6"><div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-800" /><div><h2 className="text-sm font-semibold text-slate-900">Secure account activation</h2><p className="mt-1 text-sm leading-6 text-slate-600">Supabase Auth accounts must be created by the cafe owner. After the database migration is applied, the first owner must run the one-time activation SQL described in the Backend setup guide. Other newly created accounts remain inactive until explicitly activated.</p></div></div></article>
+    <article className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="flex items-start gap-3"><LockKeyhole className="mt-0.5 size-5 shrink-0 text-slate-400" /><div><h2 className="text-sm font-semibold">Business-day financial records</h2><p className="mt-1 text-sm leading-6 text-slate-500">Closed days are read-only through normal operations. Cash estimates use opening cash + cash receipts − cash-paid expenses; online transactions do not change the physical cash balance.</p></div></div></article>
+  </div>
+}
